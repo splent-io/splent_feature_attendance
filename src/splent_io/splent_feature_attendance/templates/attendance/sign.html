@@ -1,0 +1,16 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _('Attendance') }}{% endblock %}
+
+{% block content %}
+{% if target %}
+<h1 class="h2 mb-2 text-break">{{ target.title }}</h1>
+<p class="text-muted mb-4">{{ _('You sign as %(name)s.', name=person_name(current_user)) }}</p>
+<form method="post">
+    {{ form.csrf_token }}
+    <button class="btn btn-primary btn-lg" type="submit">{{ _('I am here') }}</button>
+</form>
+{% else %}
+<div class="empty-state"><p class="empty-state__title">{{ _('The sheet is closed.') }}</p></div>
+{% endif %}
+{% endblock %}

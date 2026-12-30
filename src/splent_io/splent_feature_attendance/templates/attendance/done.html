@@ -1,0 +1,8 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _('Attendance') }}{% endblock %}
+
+{% block content %}
+{{ flashes() }}
+<div class="empty-state"><p class="empty-state__title">{{ _('Your attendance is noted.') }}</p></div>
+{% endblock %}

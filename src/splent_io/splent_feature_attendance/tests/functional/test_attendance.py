@@ -1,0 +1,116 @@
+"""Who was there, noted by somebody or signed with the link."""
+
+import threading
+
+from splent_framework.db import db
+from splent_framework.helpers.test_helpers_auth import login
+from splent_framework.hooks.template_hooks import get_template_hooks
+from splent_framework.people import people_pairs
+from splent_framework.targets import target_of
+from splent_io.splent_feature_attendance.models import Attendance, AttendanceSheet
+from splent_io.splent_feature_attendance.services import AttendanceService
+from splent_io.splent_feature_attendance.tests.things import AtTalk
+from splent_io.splent_feature_auth.models import User
+
+PATH = "/attendance/test_talk/1"
+
+
+def _as(client, name):
+    client.get("/logout")
+    login(client, f"{name}@us.es", "test1234")
+
+
+def _post(client, path=PATH, **data):
+    return client.post(path, data=data, follow_redirects=True)
+
+
+def _there(client, ids):
+    with client.application.app_context():
+        pairs = people_pairs("attended", "test_talk")
+        return sorted(name for name, id in ids.items() if (id, 1) in pairs)
+
+
+def test_added_by_whoever_edits(test_client, ids):
+    _as(test_client, "dan")
+    assert _post(test_client).status_code == 404
+    _as(test_client, "bea")
+    assert "no longer" in _post(test_client, people=ids["bea"]).get_data(as_text=True)
+    _as(test_client, "ana")
+    # dan is not expected, so a tick does not add them, and an address does.
+    _post(test_client, people=[ids["bea"], ids["dan"]])
+    assert _there(test_client, ids) == ["bea"]
+    page = _post(test_client, emails="dan@us.es, no@us.es").get_data(as_text=True)
+    assert "no@us.es: no account" in page and _there(test_client, ids) == ["bea"]
+    _post(test_client, emails="DAN@us.es bea@us.es")
+    assert _there(test_client, ids) == ["bea", "dan"]
+    _as(test_client, "bea")
+    _post(test_client, "/attendance/1/delete")
+    assert _there(test_client, ids) == ["bea", "dan"]
+    _as(test_client, "ana")
+    _post(test_client, "/attendance/1/delete")
+    assert _there(test_client, ids) == ["dan"]
+
+
+def test_signed_with_the_link(test_client, ids):
+    _as(test_client, "ana")
+    _post(test_client, PATH + "/sheet", open="1")
+    _post(test_client, PATH + "/sheet", open="1")
+    with test_client.application.app_context():
+        link = f"/attendance/sign/{AttendanceSheet.query.one().token}"
+    # Whoever has the link signs, even without seeing the talk.
+    _as(test_client, "dan")
+    assert "Opening" in test_client.get(link).get_data(as_text=True)
+    assert _there(test_client, ids) == []
+    assert "is noted" in _post(test_client, link).get_data(as_text=True)
+    assert _post(test_client, link).status_code == 200
+    assert _there(test_client, ids) == ["dan"]
+    _as(test_client, "ana")
+    _post(test_client, PATH + "/sheet")
+    assert _post(test_client, link).status_code == 404
+    assert test_client.get("/attendance/sign/nothing").status_code == 404
+
+
+def test_the_panel(test_client, ids):
+    _as(test_client, "ana")
+    _post(test_client, PATH + "/sheet", open="1")
+    app = test_client.application
+
+    def panel(name):
+        from flask_login import login_user
+
+        with app.test_request_context():
+            login_user(db.session.get(User, ids[name]))
+            talk = db.session.get(AtTalk, 1)
+            hooks = get_template_hooks("target.page")
+            return "".join(str(hook(talk)) for hook in hooks)
+
+    page = panel("ana")
+    assert "<svg" in page and "/attendance/sign/" in page and "bea@us.es" in page
+    assert panel("bea") == ""
+    _post(test_client, people=ids["bea"])
+    page = panel("carl")
+    assert "bea@us.es" in page and "/attendance/sign/" not in page
+
+
+def test_nobody_is_there_twice_and_it_goes_with_the_thing(test_client, ids):
+    app, service = test_client.application, AttendanceService()
+    with app.app_context():
+        ana = db.session.get(User, ids["ana"])
+        service.open_sheet("test_talk", 1, ana)
+        token = AttendanceSheet.query.one().token
+        db.session.remove()
+
+    def sign():
+        with app.app_context():
+            service.sign(service.by_token(token), db.session.get(User, ids["bea"]))
+
+    threads = [threading.Thread(target=sign) for _ in range(5)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    with app.app_context():
+        assert Attendance.query.count() == 1
+        talk = db.session.get(AtTalk, 1)
+        assert target_of(talk).offers("attendance")
+        db.session.delete(talk)
+        db.session.commit()
+        assert Attendance.query.count() == AttendanceSheet.query.count() == 0

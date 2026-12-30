@@ -1,0 +1,101 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-30 21:15+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/splent_io/splent_feature_attendance/routes.py:43
+msgid "Saved."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/routes.py:52
+msgid "Taken off."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/routes.py:60
+msgid "It can be signed now."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/routes.py:62
+#: src/splent_io/splent_feature_attendance/services.py:106
+#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:14
+msgid "The sheet is closed."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:59
+#, python-format
+msgid "%(emails)s: no account here."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:120
+msgid "It can no longer be changed."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:2
+#: src/splent_io/splent_feature_attendance/templates/attendance/done.html:3
+#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:3
+msgid "Attendance"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:7
+msgid "Signed"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:18
+msgid "Who was there"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+msgid "Others, by the address of their account"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+msgid "The address of their account, one per line"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:26
+msgid "Add"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:31
+msgid "Whoever opens this link signs their own attendance."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
+msgid "Link"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:34
+msgid "Close the sheet"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:36
+msgid "Let them sign with a link"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/done.html:7
+msgid "Your attendance is noted."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:8
+#, python-format
+msgid "You sign as %(name)s."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:11
+msgid "I am here"
+msgstr ""
+

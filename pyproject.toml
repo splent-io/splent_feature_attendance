@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=80.3.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splent_feature_attendance"
+version = "0.0.0"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
+
+dependencies = [
+    "splent_framework>=1.50.0",
+    "segno>=1.6",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["*.tests", "*.tests.*"]
+
+[tool.setuptools.package-data]
+"splent_io.splent_feature_attendance" = [
+    "assets/vendor/**/LICENSE*",
+    "assets/vendor/**/*.LICENSE*",
+    "assets/vendor/**/NOTICE*",
+    "assets/vendor/**/notices.txt",
+    "assets/vendor/**/license.md",
+    "assets/js/**/LICENSE*",
+    "assets/js/**/*.LICENSE*",
+    "assets/js/**/NOTICE*",
+    "assets/js/**/notices.txt",
+    "assets/js/**/license.md",
+]
+
+[tool.splent]
+cli_version = "1.98.0"
+
+[tool.splent.contract]
+description = "Who was at something, from a list or signing with a link"
+archetype = "full"
+
+[tool.splent.contract.provides]
+routes     = ["/attendance/<int:id>/delete", "/attendance/<key>/<int:item_id>", "/attendance/<key>/<int:item_id>/sheet", "/attendance/done", "/attendance/sign/<token>"]
+blueprints = ["attendance_bp"]
+models     = ["Attendance", "AttendanceSheet"]
+commands   = []
+hooks      = ["target.page"]
+services   = ["AttendanceService"]
+signals    = []
+translations = []
+docker     = []
+
+[tool.splent.contract.requires]
+features = ["auth"]
+env_vars = []
+signals  = []
+
+[tool.splent.contract.extensible]
+services  = ["AttendanceService"]
+templates = ["attendance/done.html", "attendance/sign.html"]
+models    = ["Attendance", "AttendanceSheet"]
+hooks     = ["target.page"]
+routes    = true
+
+[tool.splent.config]
