@@ -2,6 +2,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 from flask_login import current_user, login_required
 from splent_framework.db import db
+from splent_framework.people import PeopleSourceError, people_sources
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.targets import resolve_target
 
@@ -11,6 +12,9 @@ from splent_io.splent_feature_attendance.models import Attendance
 from splent_io.splent_feature_attendance.services import AttendanceRefused
 
 attendance = service_proxy("AttendanceService")
+
+#: How many of those without an account are named.
+SHOWN = 20
 
 
 def _target(key, item_id):
@@ -44,6 +48,34 @@ def add(key, item_id):
     )
 
 
+@attendance_bp.route("/attendance/<key>/<int:item_id>/bring/<name>", methods=["POST"])
+@login_required
+def bring(key, item_id, name):
+    """Those another place says were there."""
+    target = _target(key, item_id)
+    source = next(
+        (s for s in people_sources("attended", target.item) if s.key == name), None
+    )
+    if source is None or not target.allows("edit", current_user):
+        abort(404)
+    back = target.url or url_for("attendance.done")
+    try:
+        said = source.people(target.item)
+        new, gone = attendance.bring(
+            key, item_id, current_user, said.user_ids, source.key
+        )
+    except (PeopleSourceError, AttendanceRefused) as refused:
+        flash(str(refused), "danger")
+        return redirect(back)
+    flash(_("%(new)d new, %(gone)d taken off.", new=new, gone=gone), "success")
+    if said.unknown:
+        who = ", ".join(sorted(said.unknown)[:SHOWN])
+        more = len(said.unknown) - SHOWN
+        who += f" (+{more})" if more > 0 else ""
+        flash(_("Without an account here: %(who)s.", who=who), "warning")
+    return redirect(back)
+
+
 @attendance_bp.route("/attendance/<int:id>/delete", methods=["POST"])
 @login_required
 def remove(id):
@@ -75,8 +107,11 @@ def sign(token):
             abort(400)
         try:
             attendance.sign(sheet, current_user._get_current_object())
-        except AttendanceRefused:
-            return render_template("attendance/sign.html", target=None), 404
+        except AttendanceRefused as refused:
+            page = render_template(
+                "attendance/sign.html", target=None, reason=str(refused)
+            )
+            return page, 404
         return redirect(url_for("attendance.done"))
     return render_template("attendance/sign.html", target=target, form=ActionForm())
 

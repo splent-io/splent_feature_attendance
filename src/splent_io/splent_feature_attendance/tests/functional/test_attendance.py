@@ -2,11 +2,12 @@
 
 import threading
 
+from splent_framework import people
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
 from splent_framework.hooks.template_hooks import get_template_hooks
 from splent_framework.people import people_pairs
-from splent_framework.targets import target_of
+from splent_framework.targets import get_target_kind, target_of
 from splent_io.splent_feature_attendance.models import Attendance, AttendanceSheet
 from splent_io.splent_feature_attendance.services import AttendanceService
 from splent_io.splent_feature_attendance.tests.things import AtTalk
@@ -114,3 +115,43 @@ def test_nobody_is_there_twice_and_it_goes_with_the_thing(test_client, ids):
         db.session.delete(talk)
         db.session.commit()
         assert Attendance.query.count() == AttendanceSheet.query.count() == 0
+
+
+def test_not_by_their_own_hand_when_the_thing_says_so(test_client, ids):
+    terms = get_target_kind("test_talk").offers["attendance"]
+    _as(test_client, "ana")
+    _post(test_client, PATH + "/sheet", open="1")
+    with test_client.application.app_context():
+        link = f"/attendance/sign/{AttendanceSheet.query.one().token}"
+    terms["own"] = False
+    assert "your own" in _post(test_client, emails="ana@us.es").text
+    assert "your own" in _post(test_client, link).text
+    assert _there(test_client, ids) == []
+    terms["own"] = True
+    _post(test_client, link)
+    assert _there(test_client, ids) == ["ana"]
+
+
+def test_brought_from_another_place(test_client, ids):
+    service = AttendanceService()
+    with test_client.application.app_context():
+        ana = db.session.get(User, ids["ana"])
+        service.add("test_talk", 1, ana, emails="bea@us.es")
+        came = {ids["bea"], ids["carl"], ids["dan"]}
+        assert service.bring("test_talk", 1, ana, came, "tickets") == (2, 0)
+        assert service.bring("test_talk", 1, ana, {ids["dan"]}, "tickets") == (0, 1)
+    # bea was noted by hand, so the other place does not take them out.
+    assert _there(test_client, ids) == ["bea", "dan"]
+
+
+def test_the_button_that_brings_them(test_client, ids, monkeypatch):
+    monkeypatch.setattr(people, "_sources", {})
+    said = people.Brought({ids["bea"]}, ["zoe@else.org"])
+    shop = people.PeopleSource("shop", "Shop", lambda item: True, lambda item: said)
+    people.register_people_source("attended", shop)
+    _as(test_client, "bea")
+    assert _post(test_client, PATH + "/bring/shop").status_code == 404
+    _as(test_client, "ana")
+    assert _post(test_client, PATH + "/bring/other").status_code == 404
+    assert "zoe@else.org" in _post(test_client, PATH + "/bring/shop").text
+    assert _there(test_client, ids) == ["bea"]

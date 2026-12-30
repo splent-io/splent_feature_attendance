@@ -11,6 +11,6 @@
     <button class="btn btn-primary btn-lg" type="submit">{{ _('I am here') }}</button>
 </form>
 {% else %}
-<div class="empty-state"><p class="empty-state__title">{{ _('The sheet is closed.') }}</p></div>
+<div class="empty-state"><p class="empty-state__title">{{ reason or _('The sheet is closed.') }}</p></div>
 {% endif %}
 {% endblock %}

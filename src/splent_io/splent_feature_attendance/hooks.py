@@ -5,7 +5,7 @@ from flask import render_template, url_for
 from flask_login import current_user
 from markupsafe import Markup
 from splent_framework.hooks.template_hooks import register_template_hook
-from splent_framework.people import person_names
+from splent_framework.people import people_sources, person_names
 from splent_framework.targets import target_of
 
 from splent_io.splent_feature_attendance.forms import ActionForm
@@ -37,6 +37,7 @@ def attendance_panel(item):
         expected=[p for p in service.expected(target) if p[0] not in names]
         if editable
         else [],
+        sources=people_sources("attended", item) if editable else [],
         link=link,
         code=link and qr_code(link),
         form=ActionForm(),

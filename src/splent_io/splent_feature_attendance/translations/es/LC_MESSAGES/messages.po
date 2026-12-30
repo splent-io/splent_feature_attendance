@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 21:15+0000\n"
+"POT-Creation-Date: 2026-12-30 21:50+0000\n"
 "PO-Revision-Date: 2026-12-30 21:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -19,30 +19,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/splent_io/splent_feature_attendance/routes.py:43
+#: src/splent_io/splent_feature_attendance/routes.py:47
 msgid "Saved."
 msgstr "Guardado."
 
-#: src/splent_io/splent_feature_attendance/routes.py:52
+#: src/splent_io/splent_feature_attendance/routes.py:70
+#, python-format
+msgid "%(new)d new, %(gone)d taken off."
+msgstr "%(new)d nuevas, %(gone)d quitadas."
+
+#: src/splent_io/splent_feature_attendance/routes.py:75
+#, python-format
+msgid "Without an account here: %(who)s."
+msgstr "Sin cuenta aquí: %(who)s."
+
+#: src/splent_io/splent_feature_attendance/routes.py:84
 msgid "Taken off."
 msgstr "Quitado."
 
-#: src/splent_io/splent_feature_attendance/routes.py:60
+#: src/splent_io/splent_feature_attendance/routes.py:92
 msgid "It can be signed now."
 msgstr "Ya se puede firmar."
 
-#: src/splent_io/splent_feature_attendance/routes.py:62
-#: src/splent_io/splent_feature_attendance/services.py:106
+#: src/splent_io/splent_feature_attendance/routes.py:94
+#: src/splent_io/splent_feature_attendance/services.py:132
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:14
 msgid "The sheet is closed."
 msgstr "La hoja de firmas está cerrada."
 
-#: src/splent_io/splent_feature_attendance/services.py:59
+#: src/splent_io/splent_feature_attendance/services.py:65
 #, python-format
 msgid "%(emails)s: no account here."
 msgstr "%(emails)s: no tiene cuenta aquí."
 
-#: src/splent_io/splent_feature_attendance/services.py:120
+#: src/splent_io/splent_feature_attendance/services.py:73
+#: src/splent_io/splent_feature_attendance/services.py:135
+msgid "You cannot note your own attendance."
+msgstr "No puedes anotar tu propia asistencia."
+
+#: src/splent_io/splent_feature_attendance/services.py:149
 msgid "It can no longer be changed."
 msgstr "Ya no se puede cambiar."
 
@@ -56,35 +71,40 @@ msgstr "Asistencia"
 msgid "Signed"
 msgstr "Firmó"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:18
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:17
+#, python-format
+msgid "Bring from %(place)s"
+msgstr "Traer de %(place)s"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
 msgid "Who was there"
 msgstr "Quién estuvo"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
 msgid "Others, by the address of their account"
 msgstr "Otros, por el correo de su cuenta"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
 msgid "The address of their account, one per line"
 msgstr "El correo de su cuenta, uno por línea"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:26
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:32
 msgid "Add"
 msgstr "Añadir"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:31
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:37
 msgid "Whoever opens this link signs their own attendance."
 msgstr "Quien abra este enlace firma su propia asistencia."
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:39
 msgid "Link"
 msgstr "Enlace"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:34
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:40
 msgid "Close the sheet"
 msgstr "Cerrar la hoja de firmas"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:36
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:42
 msgid "Let them sign with a link"
 msgstr "Abrir una hoja de firmas"
 

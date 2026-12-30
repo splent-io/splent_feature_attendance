@@ -11,6 +11,12 @@
     </ul>
     {% endif %}
     {% if editable %}
+    {% for source in sources %}
+    <form method="post" class="mb-4" action="{{ url_for('attendance.bring', key=target.key, item_id=target.id, name=source.key) }}">
+        {{ form.csrf_token }}
+        <button class="btn btn-primary" type="submit">{{ _('Bring from %(place)s', place=source.label) }}</button>
+    </form>
+    {% endfor %}
     <form method="post" class="mb-4" action="{{ url_for('attendance.add', key=target.key, item_id=target.id) }}">
         {{ form.csrf_token }}
         {% if expected %}

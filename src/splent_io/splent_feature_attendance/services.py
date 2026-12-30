@@ -29,6 +29,12 @@ def attended(key: str, user_id: int | None = None) -> list[tuple]:
     return [tuple(pair) for pair in pairs]
 
 
+def notes_own(target) -> bool:
+    """Whether who keeps the list may be in it by their own hand. A thing
+    says no with ``{"attendance": {"own": False}}``."""
+    return target.terms(OFFER).get("own", True)
+
+
 class AttendanceService:
     AttendanceRefused = AttendanceRefused
 
@@ -62,6 +68,9 @@ class AttendanceService:
             self._editable(target, by)
             expected = {id for id, _name in self.expected(target)}
             chosen = (set(ids) & expected) | {user.id for user in found}
+            if by.id in chosen and not notes_own(target):
+                db.session.rollback()
+                raise AttendanceRefused(_("You cannot note your own attendance."))
             new = chosen - {a.user_id for a in self.of(target.item)}
             for user_id in new:
                 db.session.add(
@@ -69,6 +78,23 @@ class AttendanceService:
                 )
             db.session.commit()
             return len(new)
+
+    def bring(self, key: str, id: int, by, user_ids, source: str) -> tuple[int, int]:
+        """Those another place says were there, ``source`` its name. Whoever
+        came from it before and is not among them goes. How many are new and
+        how many went."""
+        with changing(key, id) as target:
+            self._editable(target, by)
+            there = self.of(target.item)
+            new = set(user_ids) - {a.user_id for a in there}
+            gone = [a for a in there if a.how == source and a.user_id not in user_ids]
+            for user_id in new:
+                noted = Attendance(user_id=user_id, how=source)
+                db.session.add(noted.point_at(target.item))
+            for attendance in gone:
+                db.session.delete(attendance)
+            db.session.commit()
+            return len(new), len(gone)
 
     def remove(self, attendance: Attendance, by) -> None:
         attendance_id = attendance.id
@@ -104,6 +130,9 @@ class AttendanceService:
             if target is None or self.by_token(token) is None:
                 db.session.rollback()
                 raise AttendanceRefused(_("The sheet is closed."))
+            if target.allows("edit", user) and not notes_own(target):
+                db.session.rollback()
+                raise AttendanceRefused(_("You cannot note your own attendance."))
             if user.id not in {a.user_id for a in self.of(target.item)}:
                 signed = Attendance(user_id=user.id, how=SIGNED)
                 db.session.add(signed.point_at(target.item))

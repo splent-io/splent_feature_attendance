@@ -45,14 +45,14 @@ description = "Who was at something, from a list or signing with a link"
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/attendance/<int:id>/delete", "/attendance/<key>/<int:item_id>", "/attendance/<key>/<int:item_id>/sheet", "/attendance/done", "/attendance/sign/<token>"]
+routes     = ["/attendance/<int:id>/delete", "/attendance/<key>/<int:item_id>", "/attendance/<key>/<int:item_id>/bring/<name>", "/attendance/<key>/<int:item_id>/sheet", "/attendance/done", "/attendance/sign/<token>"]
 blueprints = ["attendance_bp"]
 models     = ["Attendance", "AttendanceSheet"]
 commands   = []
 hooks      = ["target.page"]
 services   = ["AttendanceService"]
 signals    = []
-translations = []
+translations = ["es"]
 docker     = []
 
 [tool.splent.contract.requires]

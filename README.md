@@ -8,6 +8,8 @@ A thing that offers `attendance` gets the list in its page. Whoever may edit it 
 register_target("meeting", ..., offers={"attendance": {"people": lambda m: ids}})
 ```
 
+`"own": False` in those terms keeps whoever edits the thing from noting their own.
+
 Any feature asks who was there without knowing this one:
 
 ```python
