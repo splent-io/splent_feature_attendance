@@ -4,6 +4,7 @@ from flask_babel import gettext as _
 from splent_framework.db import db
 from splent_framework.people import PeopleSourceError, people_sources, person_names
 from splent_framework.periods import current_period
+from splent_framework.roles import ADMIN_ROLES
 from splent_framework.services.BaseService import BaseService
 from splent_framework.targets import changing, every_target, get_target_kinds
 
@@ -248,6 +249,13 @@ class AttendanceService(BaseService):
         ):
             db.session.rollback()
             raise AttendanceRefused(_("It can no longer be changed."))
+
+    @staticmethod
+    def read_by(user):
+        """The query of their own, or of everybody's for an administrator."""
+        if user.has_role(*ADMIN_ROLES):
+            return _attendance.every()
+        return _attendance.of_user(user.id)
 
     @staticmethod
     def export(user) -> dict:

@@ -13,7 +13,7 @@ from splent_framework.people import register_people
 from splent_framework.periods import register_period_content, register_period_figure
 from splent_framework.services.service_locator import register_service
 
-from splent_io.splent_feature_attendance import kept
+from splent_io.splent_feature_attendance import kept, records
 from splent_io.splent_feature_attendance.services import AttendanceService, attended
 
 attendance_bp = create_blueprint(__name__)
@@ -22,6 +22,7 @@ attendance_bp = create_blueprint(__name__)
 def init_feature(app):
     register_service(app, "AttendanceService", AttendanceService)
     register_people("attended", attended)
+    records.register(app)
     register_period_content("attendance", _l("Attendance"), kept.entries, order=50)
     register_period_figure("attendance", _l("Attendance"), kept.how_many, order=50)
     account_data = optional_module("splent_io.splent_feature_auth.account_data")

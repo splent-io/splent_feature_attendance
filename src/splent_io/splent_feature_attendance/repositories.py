@@ -22,6 +22,9 @@ class AttendanceRepository(BaseRepository):
     def of_user(self, user_id: int):
         return Attendance.query.filter_by(user_id=user_id).order_by(Attendance.id)
 
+    def every(self):
+        return Attendance.query
+
     def by_target(self, user_id: int | None = None) -> list[Attendance]:
         query = Attendance.query.order_by(Attendance.target_type, Attendance.target_id)
         if user_id is not None:
