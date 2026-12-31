@@ -8,6 +8,7 @@ there with ``people_pairs("attended", kind)``.
 
 from flask_babel import lazy_gettext as _l
 from splent_framework.blueprints.base_blueprint import create_blueprint
+from splent_framework.optional import optional_module
 from splent_framework.people import register_people
 from splent_framework.periods import register_period_content, register_period_figure
 from splent_framework.services.service_locator import register_service
@@ -23,6 +24,9 @@ def init_feature(app):
     register_people("attended", attended)
     register_period_content("attendance", _l("Attendance"), kept.entries, order=50)
     register_period_figure("attendance", _l("Attendance"), kept.how_many, order=50)
+    account_data = optional_module("splent_io.splent_feature_auth.account_data")
+    if account_data is not None:
+        account_data.register_account_exporter("attendance", AttendanceService().export)
 
 
 def inject_context_vars(app):

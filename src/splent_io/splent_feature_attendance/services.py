@@ -5,7 +5,6 @@ from splent_framework.db import db
 from splent_framework.people import PeopleSourceError, people_sources, person_names
 from splent_framework.periods import current_period
 from splent_framework.targets import changing, every_target, get_target_kinds
-from splent_io.splent_feature_auth.models import User
 
 from splent_io.splent_feature_attendance.models import (
     ADDED,
@@ -16,6 +15,7 @@ from splent_io.splent_feature_attendance.models import (
     AttendanceSheet,
     AttendanceTakenOff,
 )
+from splent_io.splent_feature_auth.models import User
 
 OFFER = "attendance"
 
@@ -245,3 +245,23 @@ class AttendanceService:
         ):
             db.session.rollback()
             raise AttendanceRefused(_("It can no longer be changed."))
+
+    @staticmethod
+    def export(user) -> dict:
+        """What somebody was at, and the lists of people they keep."""
+        found = Attendance.query.filter_by(user_id=user.id).order_by(Attendance.id)
+        return {
+            "attended": [
+                {
+                    "kind": a.target_type,
+                    "title": a.target and a.target.title,
+                    "how": a.how,
+                    "noted_at": a.noted_at,
+                }
+                for a in found
+            ],
+            "lists": [
+                {"name": kept.name, "people": len(kept.people)}
+                for kept in AttendanceService.lists_of(user)
+            ],
+        }

@@ -1,5 +1,6 @@
 """Who was there, noted by somebody or signed with the link."""
 
+import json
 import threading
 
 from flask_login import login_user
@@ -9,11 +10,13 @@ from splent_framework.helpers.test_helpers_auth import login
 from splent_framework.hooks.template_hooks import get_template_hooks
 from splent_framework.people import people_pairs
 from splent_framework.targets import get_target_kind, target_of
+
 from splent_io.splent_feature_attendance import kept
 from splent_io.splent_feature_attendance.hooks import person_attendance
 from splent_io.splent_feature_attendance.models import Attendance, AttendanceSheet
 from splent_io.splent_feature_attendance.services import AttendanceService
 from splent_io.splent_feature_attendance.tests.things import AtTalk
+from splent_io.splent_feature_auth.account_data import export_account
 from splent_io.splent_feature_auth.models import User
 
 PATH = "/attendance/test_talk/1"
@@ -251,3 +254,21 @@ def test_each_night_it_asks_the_other_places(test_client, ids, monkeypatch):
         monkeypatch.setitem(terms["attendance"], "open", lambda item: True)
         said["who"] = None
         assert service.bring_all() == (0, 0, ["Opening: It does not answer."])
+
+
+def _export(client, email):
+    """What the account of ``email`` downloads, once it is JSON."""
+    with client.application.app_context():
+        user = User.query.filter_by(email=email).one()
+        return json.loads(json.dumps(export_account(user)))
+
+
+def test_the_export_has_what_they_were_at(test_client, ids):
+    _as(test_client, "ana")
+    _post(test_client, people=[ids["bea"]])
+    [was] = _export(test_client, "bea@us.es")["attendance"]["attended"]
+    assert was["title"] == "Opening" and was["noted_at"]
+    assert _export(test_client, "dan@us.es")["attendance"] == {
+        "attended": [],
+        "lists": [],
+    }
