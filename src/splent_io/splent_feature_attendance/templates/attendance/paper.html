@@ -1,0 +1,14 @@
+<section class="sheet">
+    <p>{{ _('Signatures') }}</p>
+    <h1>{{ target.title }}</h1>
+    {% if when %}<p>{{ when | datetime }}</p>{% endif %}
+    <table>
+        <thead><tr><th style="width: 50%">{{ _('Name') }}</th><th>{{ _('Signature') }}</th></tr></thead>
+        <tbody>
+            {% for id, name in names %}{% set noted = there.get(id) %}
+            <tr><td>{{ name }}</td><td style="height: 11mm">{% if noted %}{{ _('Signed with the link') if noted.how == 'signed' else _('Noted') }}, {{ noted.noted_at | datetime }}{% endif %}</td></tr>
+            {% endfor %}
+            {% for _row in range(blank) %}<tr><td style="height: 11mm"></td><td></td></tr>{% endfor %}
+        </tbody>
+    </table>
+</section>

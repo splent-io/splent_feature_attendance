@@ -36,3 +36,47 @@ class AttendanceSheet(TargetMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     token = db.Column(db.String(64), nullable=False, unique=True)
+
+
+class AttendanceTakenOff(TargetMixin, db.Model):
+    """Somebody another place said was there and whoever keeps the list took
+    off. It is not noted again unless they add it."""
+
+    __tablename__ = "attendance_taken_off"
+    __table_args__ = (db.UniqueConstraint("target_type", "target_id", "user_id"),)
+    target_offer = "attendance"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False
+    )
+
+
+class AttendanceList(db.Model):
+    """People who are often noted together, for whoever made it."""
+
+    __tablename__ = "attendance_list"
+    __table_args__ = (db.UniqueConstraint("owner_id", "name"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    owner_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False
+    )
+    name = db.Column(db.String(120), nullable=False)
+
+    people = db.relationship("AttendanceListPerson", cascade="all, delete-orphan")
+
+
+class AttendanceListPerson(db.Model):
+    __tablename__ = "attendance_list_person"
+
+    list_id = db.Column(
+        db.Integer,
+        db.ForeignKey("attendance_list.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), primary_key=True
+    )
+
+    user = db.relationship("User")

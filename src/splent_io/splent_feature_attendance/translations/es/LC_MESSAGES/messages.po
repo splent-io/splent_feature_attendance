@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 02:13+0000\n"
+"POT-Creation-Date: 2026-12-31 04:09+0000\n"
 "PO-Revision-Date: 2026-12-30 21:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: src/splent_io/splent_feature_attendance/__init__.py:24
 #: src/splent_io/splent_feature_attendance/__init__.py:25
 #: src/splent_io/splent_feature_attendance/kept.py:40
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:2
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:3
 #: src/splent_io/splent_feature_attendance/templates/attendance/_person.html:1
 #: src/splent_io/splent_feature_attendance/templates/attendance/done.html:3
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:3
@@ -38,6 +38,8 @@ msgid "Title"
 msgstr "Título"
 
 #: src/splent_io/splent_feature_attendance/kept.py:35
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:6
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:6
 msgid "Name"
 msgstr "Nombre"
 
@@ -46,95 +48,179 @@ msgid "Address"
 msgstr "Correo"
 
 #: src/splent_io/splent_feature_attendance/kept.py:35
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:9
 msgid "Noted"
 msgstr "Anotada"
 
-#: src/splent_io/splent_feature_attendance/routes.py:47
+#: src/splent_io/splent_feature_attendance/routes.py:48
+#: src/splent_io/splent_feature_attendance/routes.py:103
+#: src/splent_io/splent_feature_attendance/routes.py:124
 msgid "Saved."
 msgstr "Guardado."
 
-#: src/splent_io/splent_feature_attendance/routes.py:70
+#: src/splent_io/splent_feature_attendance/routes.py:77
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:2
+msgid "Signatures"
+msgstr "Hoja de firmas"
+
+#: src/splent_io/splent_feature_attendance/routes.py:98
+msgid "Deleted."
+msgstr "Eliminada."
+
+#: src/splent_io/splent_feature_attendance/routes.py:147
 #, python-format
 msgid "%(new)d new, %(gone)d taken off."
 msgstr "%(new)d nuevas, %(gone)d quitadas."
 
-#: src/splent_io/splent_feature_attendance/routes.py:75
+#: src/splent_io/splent_feature_attendance/routes.py:152
 #, python-format
 msgid "Without an account here: %(who)s."
 msgstr "Sin cuenta aquí: %(who)s."
 
-#: src/splent_io/splent_feature_attendance/routes.py:84
+#: src/splent_io/splent_feature_attendance/routes.py:161
 msgid "Taken off."
 msgstr "Quitado."
 
-#: src/splent_io/splent_feature_attendance/routes.py:92
+#: src/splent_io/splent_feature_attendance/routes.py:169
 msgid "It can be signed now."
 msgstr "Ya se puede firmar."
 
-#: src/splent_io/splent_feature_attendance/routes.py:94
-#: src/splent_io/splent_feature_attendance/services.py:132
+#: src/splent_io/splent_feature_attendance/routes.py:171
+#: src/splent_io/splent_feature_attendance/services.py:230
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:14
 msgid "The sheet is closed."
 msgstr "La hoja de firmas está cerrada."
 
-#: src/splent_io/splent_feature_attendance/services.py:65
+#: src/splent_io/splent_feature_attendance/services.py:34
 #, python-format
 msgid "%(emails)s: no account here."
 msgstr "%(emails)s: no tiene cuenta aquí."
 
-#: src/splent_io/splent_feature_attendance/services.py:73
-#: src/splent_io/splent_feature_attendance/services.py:135
+#: src/splent_io/splent_feature_attendance/services.py:85
+#: src/splent_io/splent_feature_attendance/services.py:233
 msgid "You cannot note your own attendance."
 msgstr "No puedes anotar tu propia asistencia."
 
-#: src/splent_io/splent_feature_attendance/services.py:149
+#: src/splent_io/splent_feature_attendance/services.py:173
+msgid "That list is gone."
+msgstr "Esa lista ya no existe."
+
+#: src/splent_io/splent_feature_attendance/services.py:180
+msgid "Write a name."
+msgstr "Escribe un nombre."
+
+#: src/splent_io/splent_feature_attendance/services.py:183
+msgid "You have another list with that name."
+msgstr "Ya tienes otra lista con ese nombre."
+
+#: src/splent_io/splent_feature_attendance/services.py:186
+msgid "Say who is in it."
+msgstr "Di quién está en ella."
+
+#: src/splent_io/splent_feature_attendance/services.py:247
 msgid "It can no longer be changed."
 msgstr "Ya no se puede cambiar."
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:7
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:4
+msgid "Print the signatures"
+msgstr "Imprimir hoja de firmas"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:10
 msgid "Signed"
 msgstr "Firmó"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:17
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:20
 #, python-format
 msgid "Bring from %(place)s"
 msgstr "Traer de %(place)s"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:27
 msgid "Who was there"
 msgstr "Quién estuvo"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
 msgid "Others, by the address of their account"
 msgstr "Otros, por el correo de su cuenta"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:8
 msgid "The address of their account, one per line"
 msgstr "El correo de su cuenta, uno por línea"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:32
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:36
+msgid "And one of your lists"
+msgstr "Y una de tus listas"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:38
+msgid "None"
+msgstr "Ninguna"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:43
 msgid "Add"
 msgstr "Añadir"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:37
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:44
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:3
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:14
+msgid "Your lists"
+msgstr "Tus listas"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:50
+msgid "Keep these people as a list"
+msgstr "Guardar a estas personas como lista"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:52
+msgid "Its name"
+msgstr "Nombre de la lista"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:53
+msgid "Keep"
+msgstr "Guardar lista"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:60
 msgid "Whoever opens this link signs their own attendance."
 msgstr "Quien abra este enlace firma su propia asistencia."
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:39
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:62
 msgid "Link"
 msgstr "Enlace"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:40
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:63
 msgid "Close the sheet"
 msgstr "Cerrar la hoja de firmas"
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:42
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:65
 msgid "Let them sign with a link"
 msgstr "Abrir una hoja de firmas"
 
 #: src/splent_io/splent_feature_attendance/templates/attendance/done.html:7
 msgid "Your attendance is noted."
 msgstr "Tu asistencia queda anotada."
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:15
+msgid "People you often note together. Only you see them."
+msgstr "Personas que sueles anotar juntas. Solo las ves tú."
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:27
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:39
+msgid "Save"
+msgstr "Guardar"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:28
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:35
+msgid "Another list"
+msgstr "Otra lista"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:6
+msgid "Signature"
+msgstr "Firma"
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:9
+msgid "Signed with the link"
+msgstr "Firmó con el enlace"
 
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:8
 #, python-format

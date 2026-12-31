@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 02:13+0000\n"
+"POT-Creation-Date: 2026-12-31 04:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: src/splent_io/splent_feature_attendance/__init__.py:24
 #: src/splent_io/splent_feature_attendance/__init__.py:25
 #: src/splent_io/splent_feature_attendance/kept.py:40
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:2
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:3
 #: src/splent_io/splent_feature_attendance/templates/attendance/_person.html:1
 #: src/splent_io/splent_feature_attendance/templates/attendance/done.html:3
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:3
@@ -36,6 +36,8 @@ msgid "Title"
 msgstr ""
 
 #: src/splent_io/splent_feature_attendance/kept.py:35
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:6
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:6
 msgid "Name"
 msgstr ""
 
@@ -44,94 +46,178 @@ msgid "Address"
 msgstr ""
 
 #: src/splent_io/splent_feature_attendance/kept.py:35
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:9
 msgid "Noted"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:47
+#: src/splent_io/splent_feature_attendance/routes.py:48
+#: src/splent_io/splent_feature_attendance/routes.py:103
+#: src/splent_io/splent_feature_attendance/routes.py:124
 msgid "Saved."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:70
+#: src/splent_io/splent_feature_attendance/routes.py:77
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:2
+msgid "Signatures"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/routes.py:98
+msgid "Deleted."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/routes.py:147
 #, python-format
 msgid "%(new)d new, %(gone)d taken off."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:75
+#: src/splent_io/splent_feature_attendance/routes.py:152
 #, python-format
 msgid "Without an account here: %(who)s."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:84
+#: src/splent_io/splent_feature_attendance/routes.py:161
 msgid "Taken off."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:92
+#: src/splent_io/splent_feature_attendance/routes.py:169
 msgid "It can be signed now."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/routes.py:94
-#: src/splent_io/splent_feature_attendance/services.py:132
+#: src/splent_io/splent_feature_attendance/routes.py:171
+#: src/splent_io/splent_feature_attendance/services.py:230
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:14
 msgid "The sheet is closed."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/services.py:65
+#: src/splent_io/splent_feature_attendance/services.py:34
 #, python-format
 msgid "%(emails)s: no account here."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/services.py:73
-#: src/splent_io/splent_feature_attendance/services.py:135
+#: src/splent_io/splent_feature_attendance/services.py:85
+#: src/splent_io/splent_feature_attendance/services.py:233
 msgid "You cannot note your own attendance."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/services.py:149
+#: src/splent_io/splent_feature_attendance/services.py:173
+msgid "That list is gone."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:180
+msgid "Write a name."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:183
+msgid "You have another list with that name."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:186
+msgid "Say who is in it."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/services.py:247
 msgid "It can no longer be changed."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:7
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:4
+msgid "Print the signatures"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:10
 msgid "Signed"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:17
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:20
 #, python-format
 msgid "Bring from %(place)s"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:24
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:27
 msgid "Who was there"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
 msgid "Others, by the address of their account"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:30
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:33
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:8
 msgid "The address of their account, one per line"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:32
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:36
+msgid "And one of your lists"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:38
+msgid "None"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:43
 msgid "Add"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:37
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:44
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:3
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:14
+msgid "Your lists"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:50
+msgid "Keep these people as a list"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:52
+msgid "Its name"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:53
+msgid "Keep"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:60
 msgid "Whoever opens this link signs their own attendance."
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:39
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:62
 msgid "Link"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:40
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:63
 msgid "Close the sheet"
 msgstr ""
 
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:42
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:65
 msgid "Let them sign with a link"
 msgstr ""
 
 #: src/splent_io/splent_feature_attendance/templates/attendance/done.html:7
 msgid "Your attendance is noted."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:15
+msgid "People you often note together. Only you see them."
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:27
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:39
+msgid "Save"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:28
+msgid "Delete"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/lists.html:35
+msgid "Another list"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:6
+msgid "Signature"
+msgstr ""
+
+#: src/splent_io/splent_feature_attendance/templates/attendance/paper.html:9
+msgid "Signed with the link"
 msgstr ""
 
 #: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:8

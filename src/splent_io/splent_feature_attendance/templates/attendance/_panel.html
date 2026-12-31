@@ -1,5 +1,8 @@
 <section class="mb-5" aria-labelledby="attendance-title">
-    <h2 class="h5 mb-3" id="attendance-title">{{ _('Attendance') }}{% if there %} <span class="text-muted fw-normal">{{ there | length }}</span>{% endif %}</h2>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 mb-0" id="attendance-title">{{ _('Attendance') }}{% if there %} <span class="text-muted fw-normal">{{ there | length }}</span>{% endif %}</h2>
+        <a class="btn btn-outline-secondary" href="{{ url_for('attendance.paper', key=target.key, item_id=target.id) }}">{{ _('Print the signatures') }}</a>
+    </div>
     {% if there %}
     <ul class="list-group mb-3">
         {% for a in there %}
@@ -29,8 +32,28 @@
         {% endif %}
         <label class="form-label" for="attendance-emails">{{ _('Others, by the address of their account') if expected else _('The address of their account, one per line') }}</label>
         <textarea class="form-control mb-3" id="attendance-emails" name="emails" rows="2"></textarea>
-        <button class="btn btn-outline-secondary" type="submit">{{ _('Add') }}</button>
+        {% if lists %}
+        <label class="form-label" for="attendance-list">{{ _('And one of your lists') }}</label>
+        <select class="form-select mb-3" id="attendance-list" name="list">
+            <option value="">{{ _('None') }}</option>
+            {% for l in lists %}<option value="{{ l.id }}">{{ l.name }} ({{ l.people | length }})</option>{% endfor %}
+        </select>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-secondary" type="submit">{{ _('Add') }}</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('attendance.lists') }}">{{ _('Your lists') }}</a>
+        </div>
     </form>
+    {% if there %}
+    <form method="post" class="mb-4" action="{{ url_for('attendance.save_list', key=target.key, item_id=target.id) }}">
+        {{ form.csrf_token }}
+        <label class="form-label" for="attendance-list-name">{{ _('Keep these people as a list') }}</label>
+        <div class="d-flex flex-wrap gap-2">
+            <input class="form-control w-auto flex-grow-1" id="attendance-list-name" name="name" maxlength="120" required placeholder="{{ _('Its name') }}">
+            <button class="btn btn-outline-secondary" type="submit">{{ _('Keep') }}</button>
+        </div>
+    </form>
+    {% endif %}
     <form method="post" action="{{ url_for('attendance.sheet', key=target.key, item_id=target.id) }}">
         {{ form.csrf_token }}
         {% if link %}

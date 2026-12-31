@@ -172,3 +172,82 @@ def test_what_a_period_keeps_and_the_page_of_a_person(test_client, ids):
         assert "Opening" in person_attendance(bea)
         login_user(db.session.get(User, ids["dan"]))
         assert person_attendance(bea) == ""
+
+
+def test_the_signatures_on_paper(test_client, ids):
+    _as(test_client, "ana")
+    _post(test_client, people=[ids["bea"]])
+    page = test_client.get(PATH + "/paper").text
+    assert "bea@us.es" in page and "Noted" in page and "carl@us.es" in page
+    # Who only sees the talk sees who was there, not who is expected.
+    _as(test_client, "bea")
+    page = test_client.get(PATH + "/paper").text
+    assert "bea@us.es" in page and "carl@us.es" not in page
+    _as(test_client, "dan")
+    assert test_client.get(PATH + "/paper").status_code == 404
+
+
+def test_a_list_is_noted_at_once(test_client, ids):
+    def save(**data):
+        return _post(test_client, "/attendance/lists", **data).text
+
+    _as(test_client, "ana")
+    assert "Write a name" in save(name=" ", emails="bea@us.es")
+    assert "Say who" in save(name="Core", emails="")
+    assert "no account" in save(name="Core", emails="no@us.es")
+    assert "bea@us.es" in save(name="Core", emails="bea@us.es dan@us.es")
+    assert "another list" in save(name="Core", emails="carl@us.es")
+    _post(test_client, list="1")
+    assert _there(test_client, ids) == ["bea", "dan"]
+    # What is there can be kept as another one.
+    _post(test_client, PATH + "/list", name="Regulars")
+    assert "Regulars" in test_client.get("/attendance/lists").text
+    save(id="1", name="Core", emails="carl@us.es")
+    _post(test_client, list="1")
+    assert _there(test_client, ids) == ["bea", "carl", "dan"]
+    # They are of nobody else.
+    _as(test_client, "bea")
+    assert "Core" not in test_client.get("/attendance/lists").text
+    assert "is gone" in save(id="1", name="Mine", emails="bea@us.es")
+    assert "is gone" in save(id="1", delete="1")
+    assert test_client.post(PATH + "/list", data={"name": "x"}).status_code == 403
+    _as(test_client, "ana")
+    assert "Core" not in save(id="1", delete="1")
+
+
+def test_each_night_it_asks_the_other_places(test_client, ids, monkeypatch):
+    said = {"who": {ids["bea"], ids["carl"]}}
+
+    def people_there(item):
+        if said["who"] is None:
+            raise people.PeopleSourceError("It does not answer.")
+        return people.Brought(set(said["who"]))
+
+    monkeypatch.setattr(people, "_sources", {})
+    people.register_people_source(
+        "attended", people.PeopleSource("shop", "Shop", lambda item: True, people_there)
+    )
+    service, terms = AttendanceService(), get_target_kind("test_talk").offers
+    with test_client.application.app_context():
+        assert service.bring_all() == (2, 0, [])
+        assert service.bring_all() == (0, 0, [])
+    # Whoever was taken off by hand does not come back.
+    _as(test_client, "ana")
+    with test_client.application.app_context():
+        noted = Attendance.query.filter_by(user_id=ids["bea"]).one().id
+    _post(test_client, f"/attendance/{noted}/delete")
+    with test_client.application.app_context():
+        assert service.bring_all() == (0, 0, [])
+    assert _there(test_client, ids) == ["carl"]
+    # Unless they are added.
+    _post(test_client, emails="bea@us.es")
+    assert _there(test_client, ids) == ["bea", "carl"]
+    with test_client.application.app_context():
+        said["who"] = set()
+        assert service.bring_all() == (0, 1, [])
+        said["who"] = {ids["carl"]}
+        monkeypatch.setitem(terms["attendance"], "open", lambda item: False)
+        assert service.bring_all() == (0, 0, [])
+        monkeypatch.setitem(terms["attendance"], "open", lambda item: True)
+        said["who"] = None
+        assert service.bring_all() == (0, 0, ["Opening: It does not answer."])

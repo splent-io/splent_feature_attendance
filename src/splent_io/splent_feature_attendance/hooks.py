@@ -40,6 +40,7 @@ def attendance_panel(item):
         if editable
         else [],
         sources=people_sources("attended", item) if editable else [],
+        lists=service.lists_of(current_user) if editable else [],
         link=link,
         code=link and qr_code(link),
         form=ActionForm(),

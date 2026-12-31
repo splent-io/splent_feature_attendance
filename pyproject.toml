@@ -45,15 +45,18 @@ description = "Who was at something, from a list or signing with a link"
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/attendance/<int:id>/delete", "/attendance/<key>/<int:item_id>", "/attendance/<key>/<int:item_id>/bring/<name>", "/attendance/<key>/<int:item_id>/sheet", "/attendance/done", "/attendance/sign/<token>"]
+routes     = ["/attendance/<int:id>/delete", "/attendance/<key>/<int:item_id>", "/attendance/<key>/<int:item_id>/bring/<name>", "/attendance/<key>/<int:item_id>/list", "/attendance/<key>/<int:item_id>/paper", "/attendance/<key>/<int:item_id>/sheet", "/attendance/done", "/attendance/lists", "/attendance/sign/<token>"]
 blueprints = ["attendance_bp"]
-models     = ["Attendance", "AttendanceSheet"]
-commands   = []
+models     = ["Attendance", "AttendanceList", "AttendanceListPerson", "AttendanceSheet", "AttendanceTakenOff"]
+commands   = ["bring"]
 hooks      = ["person.page", "target.page"]
 services   = ["AttendanceService"]
 signals    = []
 translations = ["es"]
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+bring = { usage = "", help = "Bring who was at each thing of this period from the places that know." }
 
 [tool.splent.contract.requires]
 features = ["auth"]
@@ -63,9 +66,12 @@ signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["AttendanceService"]
-templates = ["attendance/done.html", "attendance/sign.html"]
-models    = ["Attendance", "AttendanceSheet"]
+templates = ["attendance/done.html", "attendance/lists.html", "attendance/paper.html", "attendance/sign.html"]
+models    = ["Attendance", "AttendanceList", "AttendanceListPerson", "AttendanceSheet", "AttendanceTakenOff"]
 hooks     = ["person.page", "target.page"]
 routes    = true
 
 [tool.splent.config]
+
+[tool.splent.schedule]
+bring = { command = "bring", cron = "0 3 * * *", timeout = 1800, help = "Bring who was at each thing from the places that know." }
