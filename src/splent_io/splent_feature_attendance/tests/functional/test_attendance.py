@@ -2,12 +2,15 @@
 
 import threading
 
+from flask_login import login_user
 from splent_framework import people
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
 from splent_framework.hooks.template_hooks import get_template_hooks
 from splent_framework.people import people_pairs
 from splent_framework.targets import get_target_kind, target_of
+from splent_io.splent_feature_attendance import kept
+from splent_io.splent_feature_attendance.hooks import person_attendance
 from splent_io.splent_feature_attendance.models import Attendance, AttendanceSheet
 from splent_io.splent_feature_attendance.services import AttendanceService
 from splent_io.splent_feature_attendance.tests.things import AtTalk
@@ -155,3 +158,17 @@ def test_the_button_that_brings_them(test_client, ids, monkeypatch):
     assert _post(test_client, PATH + "/bring/other").status_code == 404
     assert "zoe@else.org" in _post(test_client, PATH + "/bring/shop").text
     assert _there(test_client, ids) == ["bea"]
+
+
+def test_what_a_period_keeps_and_the_page_of_a_person(test_client, ids):
+    _as(test_client, "ana")
+    _post(test_client, people=[ids["bea"]])
+    with test_client.application.test_request_context():
+        assert kept.how_many(None) == 1 and kept.how_many(3) == 0
+        ((_name, sheet),) = kept.entries(None)
+        assert "Talk;Opening;bea@us.es" in sheet and list(kept.entries(3)) == []
+        bea = db.session.get(User, ids["bea"])
+        login_user(db.session.get(User, ids["ana"]))
+        assert "Opening" in person_attendance(bea)
+        login_user(db.session.get(User, ids["dan"]))
+        assert person_attendance(bea) == ""

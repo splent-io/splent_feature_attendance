@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 21:50+0000\n"
+"POT-Creation-Date: 2026-12-31 02:13+0000\n"
 "PO-Revision-Date: 2026-12-30 21:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,6 +18,36 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#: src/splent_io/splent_feature_attendance/__init__.py:24
+#: src/splent_io/splent_feature_attendance/__init__.py:25
+#: src/splent_io/splent_feature_attendance/kept.py:40
+#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:2
+#: src/splent_io/splent_feature_attendance/templates/attendance/_person.html:1
+#: src/splent_io/splent_feature_attendance/templates/attendance/done.html:3
+#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:3
+msgid "Attendance"
+msgstr "Asistencia"
+
+#: src/splent_io/splent_feature_attendance/kept.py:35
+msgid "Kind"
+msgstr "Tipo"
+
+#: src/splent_io/splent_feature_attendance/kept.py:35
+msgid "Title"
+msgstr "Título"
+
+#: src/splent_io/splent_feature_attendance/kept.py:35
+msgid "Name"
+msgstr "Nombre"
+
+#: src/splent_io/splent_feature_attendance/kept.py:35
+msgid "Address"
+msgstr "Correo"
+
+#: src/splent_io/splent_feature_attendance/kept.py:35
+msgid "Noted"
+msgstr "Anotada"
 
 #: src/splent_io/splent_feature_attendance/routes.py:47
 msgid "Saved."
@@ -60,12 +90,6 @@ msgstr "No puedes anotar tu propia asistencia."
 #: src/splent_io/splent_feature_attendance/services.py:149
 msgid "It can no longer be changed."
 msgstr "Ya no se puede cambiar."
-
-#: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:2
-#: src/splent_io/splent_feature_attendance/templates/attendance/done.html:3
-#: src/splent_io/splent_feature_attendance/templates/attendance/sign.html:3
-msgid "Attendance"
-msgstr "Asistencia"
 
 #: src/splent_io/splent_feature_attendance/templates/attendance/_panel.html:7
 msgid "Signed"

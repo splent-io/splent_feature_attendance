@@ -1,0 +1,6 @@
+<h2 class="h5 mb-3">{{ _('Attendance') }}</h2>
+<ul class="list-group mb-5">
+    {% for t in targets %}
+    <li class="list-group-item d-flex justify-content-between gap-3 py-3">{% if t.url %}<a class="text-reset text-break" href="{{ t.url }}">{{ t.title }}</a>{% else %}<span class="text-break">{{ t.title }}</span>{% endif %}<span class="text-muted small text-nowrap">{{ t.kind.label }}</span></li>
+    {% endfor %}
+</ul>
