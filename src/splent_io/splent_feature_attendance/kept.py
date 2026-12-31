@@ -5,15 +5,12 @@ from splent_framework.people import person_names
 from splent_framework.sheets import as_sheet
 from splent_framework.targets import resolve_targets
 
-from splent_io.splent_feature_attendance.models import Attendance
+from splent_io.splent_feature_attendance.repositories import AttendanceRepository
 
 
 def of_period(period_id, user_id: int | None = None) -> list[tuple]:
     """``(attendance, target)`` of the things of that period."""
-    query = Attendance.query.order_by(Attendance.target_type, Attendance.target_id)
-    if user_id is not None:
-        query = query.filter_by(user_id=user_id)
-    found = query.all()
+    found = AttendanceRepository().by_target(user_id)
     targets = resolve_targets((a.target_type, a.target_id) for a in found)
     pairs = [(a, targets.get((a.target_type, a.target_id))) for a in found]
     return [

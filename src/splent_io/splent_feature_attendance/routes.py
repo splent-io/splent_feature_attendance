@@ -1,7 +1,6 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 from flask_login import current_user, login_required
-from splent_framework.db import db
 from splent_framework.papers import render_paper
 from splent_framework.people import PeopleSourceError, people_sources, person_names
 from splent_framework.services.service_locator import service_proxy
@@ -9,7 +8,6 @@ from splent_framework.targets import resolve_target
 
 from splent_io.splent_feature_attendance import attendance_bp
 from splent_io.splent_feature_attendance.forms import ActionForm
-from splent_io.splent_feature_attendance.models import Attendance
 from splent_io.splent_feature_attendance.services import AttendanceRefused
 
 attendance = service_proxy("AttendanceService")
@@ -156,7 +154,7 @@ def bring(key, item_id, name):
 @attendance_bp.route("/attendance/<int:id>/delete", methods=["POST"])
 @login_required
 def remove(id):
-    noted = db.session.get(Attendance, id) or abort(404)
+    noted = attendance.get_by_id(id) or abort(404)
     target = _target(noted.target_type, noted.target_id)
     return _change(target, _("Taken off."), attendance.remove, noted, current_user)
 

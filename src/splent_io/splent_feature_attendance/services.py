@@ -4,6 +4,7 @@ from flask_babel import gettext as _
 from splent_framework.db import db
 from splent_framework.people import PeopleSourceError, people_sources, person_names
 from splent_framework.periods import current_period
+from splent_framework.services.BaseService import BaseService
 from splent_framework.targets import changing, every_target, get_target_kinds
 
 from splent_io.splent_feature_attendance.models import (
@@ -15,9 +16,18 @@ from splent_io.splent_feature_attendance.models import (
     AttendanceSheet,
     AttendanceTakenOff,
 )
+from splent_io.splent_feature_attendance.repositories import (
+    AccountRepository,
+    AttendanceRepository,
+    ListRepository,
+    SheetRepository,
+)
 from splent_io.splent_feature_auth.models import User
 
 OFFER = "attendance"
+
+_attendance, _sheets = AttendanceRepository(), SheetRepository()
+_lists, _people = ListRepository(), AccountRepository()
 
 
 class AttendanceRefused(ValueError):
@@ -27,7 +37,7 @@ class AttendanceRefused(ValueError):
 def _accounts(emails: str) -> list[User]:
     """The accounts of the addresses somebody wrote."""
     wanted = (emails or "").replace(",", " ").replace(";", " ").lower().split()
-    found = User.query.filter(User.email.in_(wanted)).all() if wanted else []
+    found = _people.at(wanted)
     lost = set(wanted) - {user.email.lower() for user in found}
     if lost:
         raise AttendanceRefused(
@@ -38,11 +48,7 @@ def _accounts(emails: str) -> list[User]:
 
 def attended(key: str, user_id: int | None = None) -> list[tuple]:
     """Who was at the things of a kind, for the framework's people_pairs."""
-    pairs = db.session.query(Attendance.user_id, Attendance.target_id)
-    pairs = pairs.filter(Attendance.target_type == key)
-    if user_id is not None:
-        pairs = pairs.filter(Attendance.user_id == user_id)
-    return [tuple(pair) for pair in pairs]
+    return _attendance.pairs(key, user_id)
 
 
 def notes_own(target) -> bool:
@@ -51,24 +57,28 @@ def notes_own(target) -> bool:
     return target.terms(OFFER).get("own", True)
 
 
-class AttendanceService:
+class AttendanceService(BaseService):
     AttendanceRefused = AttendanceRefused
+
+    def __init__(self):
+        super().__init__(_attendance)
 
     @staticmethod
     def of(item) -> list[Attendance]:
-        return Attendance.query.filter(Attendance.about(item)).all()
+        return _attendance.at(item)
 
     @staticmethod
     def sheet_of(item) -> AttendanceSheet | None:
-        return AttendanceSheet.query.filter(AttendanceSheet.about(item)).first()
+        return _sheets.of(item)
 
     @staticmethod
     def expected(target) -> list[tuple]:
         """``(id, name)`` of those the thing expects, by name."""
         people = target.terms(OFFER).get("people")
         ids = set(people(target.item)) if people else set()
-        accounts = User.query.filter(User.id.in_(ids), User.active.is_(True))
-        return sorted(person_names(accounts).items(), key=lambda p: p[1].casefold())
+        return sorted(
+            person_names(_people.active(ids)).items(), key=lambda p: p[1].casefold()
+        )
 
     def add(self, key: str, id: int, by, ids=(), emails: str = "", list_id=None) -> int:
         """Those ticked among the expected, those written and those of one of
@@ -88,9 +98,7 @@ class AttendanceService:
                 db.session.add(
                     Attendance(user_id=user_id, how=ADDED).point_at(target.item)
                 )
-            self._taken_off(target).filter(
-                AttendanceTakenOff.user_id.in_(chosen)
-            ).delete()
+            _attendance.forget_taken_off(target.item, chosen)
             db.session.commit()
             return len(new)
 
@@ -104,7 +112,7 @@ class AttendanceService:
                 self._editable(target, by)
             there = self.of(target.item)
             new = set(user_ids) - {a.user_id for a in there}
-            new -= {off.user_id for off in self._taken_off(target)}
+            new -= _attendance.taken_off(target.item)
             gone = [a for a in there if a.how == source and a.user_id not in user_ids]
             for user_id in new:
                 noted = Attendance(user_id=user_id, how=source)
@@ -118,18 +126,14 @@ class AttendanceService:
         attendance_id = attendance.id
         with changing(attendance.target_type, attendance.target_id) as target:
             self._editable(target, by)
-            noted = db.session.get(Attendance, attendance_id)
+            noted = _attendance.get_by_id(attendance_id)
             if noted and noted.how not in (ADDED, SIGNED):
                 off = AttendanceTakenOff(user_id=noted.user_id)
                 db.session.add(off.point_at(target.item))
-            Attendance.query.filter_by(id=attendance_id).delete()
+            _attendance.take_out(attendance_id)
             db.session.commit()
 
     # -- each night ----------------------------------------------------------------
-
-    @staticmethod
-    def _taken_off(target):
-        return AttendanceTakenOff.query.filter(AttendanceTakenOff.about(target.item))
 
     @staticmethod
     def _brings_alone(target) -> bool:
@@ -163,12 +167,11 @@ class AttendanceService:
 
     @staticmethod
     def lists_of(user) -> list[AttendanceList]:
-        query = AttendanceList.query.filter_by(owner_id=user.id)
-        return query.order_by(AttendanceList.name).all()
+        return _lists.of(user.id)
 
     @staticmethod
     def list_of(user, id: int) -> AttendanceList:
-        found = AttendanceList.query.filter_by(owner_id=user.id, id=id).first()
+        found = _lists.one_of(user.id, id=id)
         if found is None:
             raise AttendanceRefused(_("That list is gone."))
         return found
@@ -178,7 +181,7 @@ class AttendanceService:
         name = " ".join((name or "").split())[:120]
         if not name:
             raise AttendanceRefused(_("Write a name."))
-        same = AttendanceList.query.filter_by(owner_id=user.id, name=name).first()
+        same = _lists.one_of(user.id, name=name)
         if same and same.id != id:
             raise AttendanceRefused(_("You have another list with that name."))
         wanted = {found.id for found in _accounts(emails)} | set(ids)
@@ -219,7 +222,7 @@ class AttendanceService:
 
     @staticmethod
     def by_token(token: str) -> AttendanceSheet | None:
-        return AttendanceSheet.query.filter_by(token=token).first()
+        return _sheets.by_token(token)
 
     def sign(self, sheet: AttendanceSheet, user) -> None:
         token = sheet.token
@@ -249,7 +252,6 @@ class AttendanceService:
     @staticmethod
     def export(user) -> dict:
         """What somebody was at, and the lists of people they keep."""
-        found = Attendance.query.filter_by(user_id=user.id).order_by(Attendance.id)
         return {
             "attended": [
                 {
@@ -258,7 +260,7 @@ class AttendanceService:
                     "how": a.how,
                     "noted_at": a.noted_at,
                 }
-                for a in found
+                for a in _attendance.of_user(user.id)
             ],
             "lists": [
                 {"name": kept.name, "people": len(kept.people)}
